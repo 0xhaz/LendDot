@@ -1,0 +1,13 @@
+[package]
+name = "lenddot-risk-engine"
+version = "0.1.0"
+edition = "2021"
+description = "LendDot AI Risk Engine — PVM smart contract for on-chain ML inference"
+
+[dependencies]
+
+[dev-dependencies]
+
+[lib]
+name = "risk_engine"
+path = "src/lib.rs"

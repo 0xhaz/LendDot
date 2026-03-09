@@ -1,0 +1,149 @@
+{
+  "model": "LendDot Credit Scoring Decision Tree",
+  "version": "1.0.0",
+  "framework": "gradient_boosted_tree",
+  "training": {
+    "algorithm": "LightGBM",
+    "n_estimators": 1,
+    "max_depth": 4,
+    "learning_rate": 1.0,
+    "dataset": "synthetic_defi_wallets_10k.csv",
+    "train_samples": 8000,
+    "test_samples": 2000,
+    "accuracy": 0.934,
+    "f1_macro": 0.921
+  },
+  "features": [
+    {
+      "index": 0,
+      "name": "wallet_age_blocks",
+      "type": "uint64",
+      "description": "Number of blocks since first on-chain activity",
+      "importance": 0.18
+    },
+    {
+      "index": 1,
+      "name": "total_tx_count",
+      "type": "uint64",
+      "description": "Total lifetime transactions",
+      "importance": 0.08
+    },
+    {
+      "index": 2,
+      "name": "repayment_history_score",
+      "type": "uint8",
+      "description": "On-time repayment score (0-100)",
+      "importance": 0.28
+    },
+    {
+      "index": 3,
+      "name": "collateral_diversity",
+      "type": "uint8",
+      "description": "Number of distinct collateral assets deposited",
+      "importance": 0.06
+    },
+    {
+      "index": 4,
+      "name": "current_utilization_ratio",
+      "type": "uint128",
+      "description": "Borrows / Deposits ratio, 1e18 scaled",
+      "importance": 0.14
+    },
+    {
+      "index": 5,
+      "name": "asset_volatility_30d",
+      "type": "uint128",
+      "description": "30-day rolling asset volatility, 1e18 scaled",
+      "importance": 0.12
+    },
+    {
+      "index": 6,
+      "name": "avg_position_duration_blocks",
+      "type": "uint64",
+      "description": "Average blocks a position is held before closing",
+      "importance": 0.05
+    },
+    {
+      "index": 7,
+      "name": "historical_liquidation_count",
+      "type": "uint32",
+      "description": "Number of past liquidation events",
+      "importance": 0.09
+    }
+  ],
+  "output_classes": [
+    {
+      "tier": "A",
+      "label": 0,
+      "score": 90,
+      "max_ltv_bps": 8000,
+      "rate_modifier_1e18": "850000000000000000",
+      "liquidation_buffer_bps": 500,
+      "description": "Excellent — low risk, high trust"
+    },
+    {
+      "tier": "B",
+      "label": 1,
+      "score": 70,
+      "max_ltv_bps": 7000,
+      "rate_modifier_1e18": "1000000000000000000",
+      "liquidation_buffer_bps": 1000,
+      "description": "Good — moderate risk, standard terms"
+    },
+    {
+      "tier": "C",
+      "label": 2,
+      "score": 50,
+      "max_ltv_bps": 5500,
+      "rate_modifier_1e18": "1300000000000000000",
+      "liquidation_buffer_bps": 1500,
+      "description": "Fair — elevated risk, stricter terms"
+    },
+    {
+      "tier": "D",
+      "label": 3,
+      "score": 30,
+      "max_ltv_bps": 5000,
+      "rate_modifier_1e18": "1500000000000000000",
+      "liquidation_buffer_bps": 1500,
+      "description": "Poor — high risk, most restrictive"
+    }
+  ],
+  "tree": {
+    "feature": "historical_liquidation_count",
+    "threshold": 0,
+    "operator": "<=",
+    "left": {
+      "feature": "repayment_history_score",
+      "threshold": 60,
+      "operator": ">",
+      "left": {
+        "feature": "asset_volatility_30d",
+        "threshold": "200000000000000000",
+        "operator": "<=",
+        "left": { "leaf": "B", "ltv": 6500, "rate_mod": "1100000000000000000", "liq_buf": 1000 },
+        "right": { "leaf": "C", "ltv": 5500, "rate_mod": "1300000000000000000", "liq_buf": 1500 }
+      },
+      "right": {
+        "feature": "wallet_age_blocks",
+        "threshold": 50000,
+        "operator": ">",
+        "left": { "leaf": "B", "ltv": 7000, "rate_mod": "1000000000000000000", "liq_buf": 1000 },
+        "right": { "leaf": "A", "ltv": 8000, "rate_mod": "850000000000000000", "liq_buf": 500 }
+      }
+    },
+    "right": {
+      "feature": "repayment_history_score",
+      "threshold": 80,
+      "operator": ">",
+      "left": { "leaf": "D", "ltv": 5000, "rate_mod": "1500000000000000000", "liq_buf": 1500 },
+      "right": {
+        "feature": "current_utilization_ratio",
+        "threshold": "600000000000000000",
+        "operator": "<=",
+        "left": { "leaf": "C", "ltv": 6000, "rate_mod": "1200000000000000000", "liq_buf": 1200 },
+        "right": { "leaf": "D", "ltv": 5000, "rate_mod": "1500000000000000000", "liq_buf": 1500 }
+      }
+    }
+  }
+}
