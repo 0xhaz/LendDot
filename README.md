@@ -55,8 +55,8 @@ flowchart LR
 
     subgraph LendDot [LendDot Protocol]
         Frontend[Next.js Frontend]
-        EVM[EVM Contracts\nSolidity]
-        PVM[PVM Risk Engine\nRust RISC-V]
+        EVM["EVM Contracts<br/>Solidity"]
+        PVM["PVM Risk Engine<br/>Rust RISC-V"]
         Oracle[(PriceOracle)]
     end
 
@@ -84,10 +84,10 @@ flowchart LR
     end
 
     subgraph Pool [LendingPool]
-        AI[Accrue\nInterest]
-        HF[Health Factor\nCheck]
-        TA[Token\nTransfer]
-        MP[Mint/Burn\nldToken]
+        AI["Accrue<br/>Interest"]
+        HF["Health Factor<br/>Check"]
+        TA["Token<br/>Transfer"]
+        MP["Mint/Burn<br/>ldToken"]
     end
 
     D --> AI
@@ -196,26 +196,26 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    Features[8 On-Chain Features:\nWallet Age, Tx Count, Repayment Score,\nCollateral Diversity, Utilization,\nVolatility, Position Duration, Liquidations]
+    Features["8 On-Chain Features:<br/>Wallet Age, Tx Count, Repayment Score,<br/>Collateral Diversity, Utilization,<br/>Volatility, Position Duration, Liquidations"]
 
-    Features --> R{Liquidation\nCount = 0?}
+    Features --> R{"Liquidation<br/>Count = 0?"}
 
-    R -->|Yes| N1{Repayment\nScore >= 60?}
-    R -->|No| N4{Repayment\nScore > 80?}
+    R -->|Yes| N1{"Repayment<br/>Score >= 60?"}
+    R -->|No| N4{"Repayment<br/>Score > 80?"}
 
-    N1 -->|Yes| N2{Wallet Age\n> 50k blocks?}
-    N1 -->|No| N3{Volatility\n<= 20%?}
+    N1 -->|Yes| N2{"Wallet Age<br/>> 50k blocks?"}
+    N1 -->|No| N3{"Volatility<br/><= 20%?"}
 
-    N4 -->|Yes| N5{Utilization\n<= 60%?}
+    N4 -->|Yes| N5{"Utilization<br/><= 60%?"}
     N4 -->|No| TD2
 
-    N2 -->|Yes| TA[Tier A\nScore 90\nLTV 80%\nRate 0.85x]
-    N2 -->|No| TB1[Tier B\nScore 70\nLTV 70%\nRate 1.0x]
-    N3 -->|Yes| TB2[Tier B\nScore 70\nLTV 70%\nRate 1.0x]
-    N3 -->|No| TC1[Tier C\nScore 50\nLTV 60%\nRate 1.2x]
-    N5 -->|Yes| TC2[Tier C\nScore 50\nLTV 60%\nRate 1.2x]
-    N5 -->|No| TD1[Tier D\nScore 30\nLTV 50%\nRate 1.5x]
-    TD2[Tier D\nScore 30\nLTV 50%\nRate 1.5x]
+    N2 -->|Yes| TA["Tier A<br/>Score 90<br/>LTV 80%<br/>Rate 0.85x"]
+    N2 -->|No| TB1["Tier B<br/>Score 70<br/>LTV 70%<br/>Rate 1.0x"]
+    N3 -->|Yes| TB2["Tier B<br/>Score 70<br/>LTV 70%<br/>Rate 1.0x"]
+    N3 -->|No| TC1["Tier C<br/>Score 50<br/>LTV 60%<br/>Rate 1.2x"]
+    N5 -->|Yes| TC2["Tier C<br/>Score 50<br/>LTV 60%<br/>Rate 1.2x"]
+    N5 -->|No| TD1["Tier D<br/>Score 30<br/>LTV 50%<br/>Rate 1.5x"]
+    TD2["Tier D<br/>Score 30<br/>LTV 50%<br/>Rate 1.5x"]
 
     style TA fill:#22c55e,color:#000
     style TB1 fill:#3b82f6,color:#fff
@@ -230,12 +230,12 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    U[Utilization = totalBorrows / totalSupply] --> Check{Below Optimal\nUtilization?}
+    U["Utilization = totalBorrows / totalSupply"] --> Check{"Below Optimal<br/>Utilization?"}
 
-    Check -->|Yes| Low[Borrow Rate =\nbaseRate + util/optimal * slope1]
-    Check -->|No| High[Borrow Rate =\nbaseRate + slope1 + excess * slope2]
+    Check -->|Yes| Low["Borrow Rate =<br/>baseRate + util/optimal * slope1"]
+    Check -->|No| High["Borrow Rate =<br/>baseRate + slope1 + excess * slope2"]
 
-    Low --> SR[Supply Rate =\nborrow rate * utilization * 1 - reserveFactor]
+    Low --> SR["Supply Rate =<br/>borrow rate * utilization * (1 - reserveFactor)"]
     High --> SR
 ```
 
